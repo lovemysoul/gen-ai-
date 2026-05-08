@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhinav's GenAI Self-Study Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3d;
+    --orange: #ff6b2b;
+    --orange2: #ff9a5c;
+    --blue: #4f8ef7;
+    --green: #2ecc87;
+    --purple: #9b6dff;
+    --yellow: #ffd166;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --done-bg: #1a2a1a;
+    --done-border: #2ecc87;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* Header */
+  header {
+    padding: 48px 20px 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(255,107,43,0.15), rgba(255,154,92,0.1));
+    border: 1px solid rgba(255,107,43,0.3);
+    color: var(--orange2);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  h1 span { color: var(--orange); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 32px;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--orange);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Progress */
+  .progress-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-title { font-weight: 700; font-size: 14px; }
+  .progress-pct { font-family: 'Space Mono', monospace; color: var(--orange); font-size: 14px; }
+
+  .progress-bar-bg {
+    background: var(--border);
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange2));
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    width: 0%;
+  }
+
+  /* Filter tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { border-color: var(--orange); color: var(--text); }
+  .tab.active { background: var(--orange); border-color: var(--orange); color: white; }
+
+  /* Phase sections */
+  .phase {
+    margin-bottom: 36px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .phase-num {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .phase-title { font-size: 18px; font-weight: 800; }
+  .phase-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  /* Module cards */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .module-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent, var(--orange)), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .module-card:hover { border-color: var(--accent, var(--orange)); transform: translateY(-2px); }
+  .module-card:hover::before { opacity: 1; }
+
+  .module-card.completed {
+    background: var(--done-bg);
+    border-color: var(--done-border);
+    opacity: 0.85;
+  }
+
+  .module-card.completed::before { background: var(--green); opacity: 1; }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .module-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .check-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+
+  .check-btn:hover { border-color: var(--green); }
+  .completed .check-btn { background: var(--green); border-color: var(--green); color: white; }
+
+  .module-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .you-know {
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(46,204,135,0.1);
+    border: 1px solid rgba(46,204,135,0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .resources {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .resource-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 12px;
+    transition: all 0.15s;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .resource-link:hover {
+    border-color: var(--accent, var(--orange));
+    color: var(--accent, var(--orange));
+    background: rgba(255,107,43,0.05);
+  }
+
+  .resource-icon { font-size: 13px; flex-shrink: 0; }
+
+  .resource-type {
+    font-size: 9px;
+    color: var(--muted);
+    margin-left: auto;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .cost-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .free { background: rgba(46,204,135,0.1); color: var(--green); border: 1px solid rgba(46,204,135,0.2); }
+  .paid { background: rgba(255,209,102,0.1); color: var(--yellow); border: 1px solid rgba(255,209,102,0.2); }
+
+  /* Already know banner */
+  .already-know {
+    background: linear-gradient(135deg, rgba(46,204,135,0.08), rgba(46,204,135,0.04));
+    border: 1px solid rgba(46,204,135,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .already-know-icon { font-size: 24px; }
+  .already-know-text { font-size: 13px; color: var(--green); font-weight: 600; }
+  .already-know-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .modules-grid { grid-template-columns: 1fr; }
+    .stats-bar { gap: 8px; }
+    .stat { padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-badge"> Free Self-Study Hub</div>
+    <h1>Become a <span>GenAI Developer</span><br>Without Paying ₹50,000</h1>
+    <p class="subtitle">20 modules · 100% free resources · your pace</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">₹0</div>
+      <div class="stat-label">Total Cost</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="completedCount">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">20</div>
+      <div class="stat-label">Total Modules</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Already Known ✅</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Your Progress</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="already-know">
+    <div class="already-know-icon">🧠</div>
+    <div>
+      <div class="already-know-text">You already know Modules 1–6!</div>
+      <div class="already-know-sub">Python · NumPy · Pandas · HTML/CSS · MongoDB · ML Algorithms · Git</div>
+    </div>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="tab active" onclick="filterModules('all', this)">All Modules</div>
+    <div class="tab" onclick="filterModules('known', this)">✅ Already Know</div>
+    <div class="tab" onclick="filterModules('new', this)">🔥 New to Learn</div>
+    <div class="tab" onclick="filterModules('completed', this)">☑ Completed</div>
+  </div>
+
+  <div id="modulesContainer"></div>
+</div>
+
+<footer> Study smart, save ₹50,000 🚀</footer>
+
+<script>
+const modules = [
+  // Phase 1 - Already Know
+  { id: 1, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Programming Foundations with Python', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'Python.org Official Docs', url: 'https://docs.python.org/3/tutorial/', type: 'DOCS', icon: '📖' },
+      { name: 'freeCodeCamp Python', url: 'https://www.youtube.com/watch?v=rfscVS0vtbw', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 2, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Data Analysis with Python', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'NumPy Official Docs', url: 'https://numpy.org/learn/', type: 'DOCS', icon: '📖' },
+      { name: 'Pandas Tutorial', url: 'https://www.youtube.com/watch?v=vmEHCJofslg', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 3, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Frontend Basics (HTML/CSS/JS)', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/en-US/docs/Learn', type: 'DOCS', icon: '📖' },
+    ]
+  },
+  { id: 4, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Backend Development (Django/FastAPI)', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'FastAPI Official Docs', url: 'https://fastapi.tiangolo.com/', type: 'DOCS', icon: '📖' },
+      { name: 'Django for Beginners', url: 'https://www.youtube.com/watch?v=rHux0gMZ3Eg', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 5, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Databases & Version Control', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'MongoDB University (Free)', url: 'https://learn.mongodb.com/', type: 'COURSE', icon: '🎓' },
+      { name: 'Git & GitHub Crash Course', url: 'https://www.youtube.com/watch?v=RGOj5yH7evk', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 6, phase: 1, phaseColor: '#2ecc87', phaseName: 'Foundation (You Know This)', title: 'Machine Learning Fundamentals', known: true, accent: '#2ecc87',
+    resources: [
+      { name: 'Scikit-learn Docs', url: 'https://scikit-learn.org/stable/tutorial/', type: 'DOCS', icon: '📖' },
+      { name: 'ML Course by Andrew Ng (Free)', url: 'https://www.coursera.org/learn/machine-learning', type: 'COURSE', icon: '🎓' },
+    ]
+  },
+
+  // Phase 2 - Deep Learning & LLMs
+  { id: 7, phase: 2, phaseColor: '#4f8ef7', phaseName: 'Deep Learning & LLMs 🔥', title: 'Deep Learning', known: false, accent: '#4f8ef7',
+    resources: [
+      { name: 'fast.ai Practical Deep Learning (FREE)', url: 'https://course.fast.ai/', type: 'COURSE', icon: '🎓' },
+      { name: 'PyTorch Official Tutorials', url: 'https://pytorch.org/tutorials/', type: 'DOCS', icon: '📖' },
+      { name: '3Blue1Brown Neural Networks', url: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 8, phase: 2, phaseColor: '#4f8ef7', phaseName: 'Deep Learning & LLMs 🔥', title: 'Large Language Models (LLMs)', known: false, accent: '#4f8ef7',
+    resources: [
+      { name: 'Andrej Karpathy — LLM from Scratch', url: 'https://www.youtube.com/watch?v=kCc8FmEb1nY', type: 'VIDEO', icon: '▶️' },
+      { name: 'LLM Course by Maxime Labonne (Free)', url: 'https://github.com/mlabonne/llm-course', type: 'GITHUB', icon: '💻' },
+      { name: 'Prompt Engineering Guide', url: 'https://www.promptingguide.ai/', type: 'DOCS', icon: '📖' },
+    ]
+  },
+  { id: 9, phase: 2, phaseColor: '#4f8ef7', phaseName: 'Deep Learning & LLMs 🔥', title: 'HuggingFace Ecosystem', known: false, accent: '#4f8ef7',
+    resources: [
+      { name: 'HuggingFace Free NLP Course', url: 'https://huggingface.co/learn/nlp-course/chapter1/1', type: 'COURSE', icon: '🎓' },
+      { name: 'HuggingFace Docs', url: 'https://huggingface.co/docs/transformers', type: 'DOCS', icon: '📖' },
+    ]
+  },
+  { id: 10, phase: 2, phaseColor: '#4f8ef7', phaseName: 'Deep Learning & LLMs 🔥', title: 'AI APIs (OpenAI, Gemini, Anthropic)', known: false, accent: '#4f8ef7',
+    resources: [
+      { name: 'OpenAI API Docs', url: 'https://platform.openai.com/docs', type: 'DOCS', icon: '📖' },
+      { name: 'Google Gemini API (Free tier)', url: 'https://ai.google.dev/', type: 'DOCS', icon: '📖' },
+      { name: 'Anthropic API Docs', url: 'https://docs.anthropic.com', type: 'DOCS', icon: '📖' },
+    ]
+  },
+
+  // Phase 3 - Advanced AI
+  { id: 11, phase: 3, phaseColor: '#9b6dff', phaseName: 'Advanced AI Apps 🚀', title: 'Multimodal AI (TTS, STT, Image, Video)', known: false, accent: '#9b6dff',
+    resources: [
+      { name: 'ElevenLabs Free Docs (TTS)', url: 'https://elevenlabs.io/docs', type: 'DOCS', icon: '📖' },
+      { name: 'OpenAI Whisper (STT) — Free', url: 'https://github.com/openai/whisper', type: 'GITHUB', icon: '💻' },
+      { name: 'Stable Diffusion Free Guide', url: 'https://stable-diffusion-art.com/', type: 'GUIDE', icon: '📚' },
+    ]
+  },
+  { id: 12, phase: 3, phaseColor: '#9b6dff', phaseName: 'Advanced AI Apps 🚀', title: 'Local AI with Ollama', known: false, accent: '#9b6dff',
+    resources: [
+      { name: 'Ollama Official Docs (Free)', url: 'https://ollama.ai/', type: 'DOCS', icon: '📖' },
+      { name: 'Ollama + Python Tutorial', url: 'https://www.youtube.com/results?search_query=ollama+python+tutorial', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 13, phase: 3, phaseColor: '#9b6dff', phaseName: 'Advanced AI Apps 🚀', title: 'AI Frameworks (LangChain + LangGraph)', known: false, accent: '#9b6dff',
+    resources: [
+      { name: 'LangChain Official Docs (Free)', url: 'https://python.langchain.com/docs/get_started/introduction', type: 'DOCS', icon: '📖' },
+      { name: 'LangChain YouTube Channel', url: 'https://www.youtube.com/@LangChain', type: 'VIDEO', icon: '▶️' },
+      { name: 'LangGraph Docs', url: 'https://langchain-ai.github.io/langgraph/', type: 'DOCS', icon: '📖' },
+      { name: 'RAG from Scratch (Free Playlist)', url: 'https://www.youtube.com/playlist?list=PLfaIDFEXuae2LXbO1_PKyVJiQ23ZztA0x', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 14, phase: 3, phaseColor: '#9b6dff', phaseName: 'Advanced AI Apps 🚀', title: 'Voice Agents (VAPI / Retell AI)', known: false, accent: '#9b6dff',
+    resources: [
+      { name: 'VAPI Docs (Free tier)', url: 'https://docs.vapi.ai/', type: 'DOCS', icon: '📖' },
+      { name: 'Retell AI Docs', url: 'https://docs.retellai.com/', type: 'DOCS', icon: '📖' },
+      { name: 'Voice Agent Tutorial', url: 'https://www.youtube.com/results?search_query=vapi+voice+agent+tutorial', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 15, phase: 3, phaseColor: '#9b6dff', phaseName: 'Advanced AI Apps 🚀', title: 'OCR & Document AI', known: false, accent: '#9b6dff',
+    resources: [
+      { name: 'PyTesseract Docs (Free)', url: 'https://github.com/madmaze/pytesseract', type: 'GITHUB', icon: '💻' },
+      { name: 'AWS Textract Free Tier', url: 'https://aws.amazon.com/textract/', type: 'DOCS', icon: '📖' },
+      { name: 'Document AI Tutorial', url: 'https://www.youtube.com/results?search_query=document+ai+python+tutorial', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+
+  // Phase 4 - Automation & Deployment
+  { id: 16, phase: 4, phaseColor: '#ff6b2b', phaseName: 'Automation & Deployment 💼', title: 'AI Automation with n8n', known: false, accent: '#ff6b2b',
+    resources: [
+      { name: 'n8n Docs (Free self-host)', url: 'https://docs.n8n.io/', type: 'DOCS', icon: '📖' },
+      { name: 'n8n YouTube Channel', url: 'https://www.youtube.com/@n8n-io', type: 'VIDEO', icon: '▶️' },
+      { name: 'n8n Free Community Templates', url: 'https://n8n.io/workflows/', type: 'GUIDE', icon: '📚' },
+    ]
+  },
+  { id: 17, phase: 4, phaseColor: '#ff6b2b', phaseName: 'Automation & Deployment 💼', title: 'AI Computer Control (OpenClaw)', known: false, accent: '#ff6b2b',
+    resources: [
+      { name: 'Claude Computer Use Docs', url: 'https://docs.anthropic.com/en/docs/agents-and-tools/computer-use', type: 'DOCS', icon: '📖' },
+      { name: 'Browser Use Python (Free)', url: 'https://github.com/browser-use/browser-use', type: 'GITHUB', icon: '💻' },
+    ]
+  },
+  { id: 18, phase: 4, phaseColor: '#ff6b2b', phaseName: 'Automation & Deployment 💼', title: 'Advanced Web Scraping (Playwright)', known: false, accent: '#ff6b2b',
+    resources: [
+      { name: 'Playwright Python Docs (Free)', url: 'https://playwright.dev/python/docs/intro', type: 'DOCS', icon: '📖' },
+      { name: 'Web Scraping with Playwright', url: 'https://www.youtube.com/results?search_query=playwright+python+web+scraping', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+  { id: 19, phase: 4, phaseColor: '#ff6b2b', phaseName: 'Automation & Deployment 💼', title: 'MCP Servers', known: false, accent: '#ff6b2b',
+    resources: [
+      { name: 'Anthropic MCP Docs (Free)', url: 'https://docs.anthropic.com/en/docs/agents-and-tools/mcp', type: 'DOCS', icon: '📖' },
+      { name: 'MCP GitHub Repository', url: 'https://github.com/modelcontextprotocol', type: 'GITHUB', icon: '💻' },
+    ]
+  },
+  { id: 20, phase: 4, phaseColor: '#ff6b2b', phaseName: 'Automation & Deployment 💼', title: 'Cloud & Deployment (AWS EC2 + S3)', known: false, accent: '#ff6b2b',
+    resources: [
+      { name: 'AWS Free Tier (12 months free)', url: 'https://aws.amazon.com/free/', type: 'COURSE', icon: '🎓' },
+      { name: 'freeCodeCamp AWS Tutorial', url: 'https://www.youtube.com/watch?v=3hLmDS179YE', type: 'VIDEO', icon: '▶️' },
+      { name: 'Deploy FastAPI on EC2 Guide', url: 'https://www.youtube.com/results?search_query=deploy+fastapi+aws+ec2', type: 'VIDEO', icon: '▶️' },
+    ]
+  },
+];
+
+let completed = JSON.parse(localStorage.getItem('abhinav_progress') || '[]');
+let currentFilter = 'all';
+
+function saveProgress() {
+  localStorage.setItem('abhinav_progress', JSON.stringify(completed));
+}
+
+function toggleComplete(id, e) {
+  e.stopPropagation();
+  if (completed.includes(id)) {
+    completed = completed.filter(x => x !== id);
+  } else {
+    completed.push(id);
+  }
+  saveProgress();
+  render();
+}
+
+function updateStats() {
+  const count = completed.length;
+  document.getElementById('completedCount').textContent = count;
+  const pct = Math.round((count / 20) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function filterModules(type, el) {
+  currentFilter = type;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getFilteredModules() {
+  switch (currentFilter) {
+    case 'known': return modules.filter(m => m.known);
+    case 'new': return modules.filter(m => !m.known);
+    case 'completed': return modules.filter(m => completed.includes(m.id));
+    default: return modules;
+  }
+}
+
+function render() {
+  updateStats();
+  const filtered = getFilteredModules();
+  const container = document.getElementById('modulesContainer');
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);font-family:'Space Mono',monospace;font-size:13px;">No modules here yet 👀</div>`;
+    return;
+  }
+
+  // Group by phase
+  const phases = {};
+  filtered.forEach(m => {
+    if (!phases[m.phase]) phases[m.phase] = { name: m.phaseName, color: m.phaseColor, modules: [] };
+    phases[m.phase].modules.push(m);
+  });
+
+  let html = '';
+  Object.keys(phases).forEach(phaseKey => {
+    const phase = phases[phaseKey];
+    html += `
+      <div class="phase">
+        <div class="phase-header">
+          <div class="phase-num" style="background:${phase.color}22;color:${phase.color};border:1px solid ${phase.color}44">P${phaseKey}</div>
+          <div>
+            <div class="phase-title">${phase.name}</div>
+            <div class="phase-sub">${phase.modules.length} module${phase.modules.length > 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        <div class="modules-grid">
+          ${phase.modules.map(m => renderCard(m)).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderCard(m) {
+  const isDone = completed.includes(m.id);
+  return `
+    <div class="module-card ${isDone ? 'completed' : ''}" style="--accent:${m.accent}">
+      <div class="card-top">
+        <span class="module-num">MODULE ${String(m.id).padStart(2,'0')}</span>
+        <button class="check-btn" onclick="toggleComplete(${m.id}, event)">${isDone ? '✓' : ''}</button>
+      </div>
+      <div class="module-title">${m.title}</div>
+      ${m.known ? '<span class="you-know">✅ You already know this</span>' : ''}
+      <span class="cost-tag free">🆓 FREE Resources</span>
+      <div class="resources">
+        ${m.resources.map(r => `
+          <a href="${r.url}" target="_blank" class="resource-link">
+            <span class="resource-icon">${r.icon}</span>
+            <span>${r.name}</span>
+            <span class="resource-type">${r.type}</span>
+          </a>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
